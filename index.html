@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阿拉斯托教你说英语</title>
+    <style>
+        /* 简洁清爽的页面风格 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #c0392b 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        /* 头部 */
+        .header {
+            background: #1a1a1a;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #e74c3c;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .subtitle {
+            background: #2c3e50;
+            color: #e2e8f0;
+            padding: 8px 20px;
+            text-align: center;
+            font-size: 0.95em;
+        }
+        
+        /* 台词卡片区域 */
+        .quotes {
+            padding: 30px;
+        }
+        
+        .quote-card {
+            background: #f7fafc;
+            border-left: 6px solid #e74c3c;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+        
+        .quote-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .english {
+            font-size: 1.4em;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        
+        .chinese {
+            font-size: 1.1em;
+            color: #4a5568;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 3px solid #cbd5e0;
+        }
+        
+        .audio-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .play-btn {
+            background: #c0392b;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        
+        .play-btn:hover {
+            background: #e74c3c;
+            transform: scale(1.02);
+        }
+        
+        .play-btn.playing {
+            background: #a8231a;
+            border-color: #8b1a13;
+        }
+        
+        .play-btn .icon {
+            font-size: 1.2em;
+        }
+        
+        .progress {
+            flex: 1;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: #e74c3c;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        
+        .time {
+            font-size: 0.9em;
+            color: #718096;
+            min-width: 45px;
+        }
+        
+        /* 页脚 */
+        .footer {
+            background: #edf2f7;
+            padding: 15px 30px;
+            text-align: center;
+            color: #718096;
+            font-size: 0.9em;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .footer a {
+            color: #e74c3c;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* 计数徽章 */
+        .badge {
+            display: inline-block;
+            background: #c0392b;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .english {
+                font-size: 1.2em;
+            }
+            .audio-control {
+                flex-wrap: wrap;
+            }
+            .play-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✡️ 阿拉斯托 教你说英语</h1>
+            <p>An English Lesson From Hell</p>
+        </div>
+        <div class="subtitle">
+            已收录试播集 <span id="quoteCount">15</span> 句经典台词 · 点击喇叭播放原声
+            <span class="badge">βeta</span>
+        </div>
+        
+        <div class="quotes" id="quotesList">
+            <!-- 这里将由JavaScript动态生成台词卡片 -->
+        </div>
+        
+        <div class="footer">
+            <p>🎧 所有音频素材仅供粉丝学习交流，版权归原制作方所有</p>
+            
+        </div>
+    </div>
+
+    <script>
+        // ---------- 你的台词数据 ----------
+        const quotesData = [
+            { english: "He-llo.", chinese: "哈——喽。", audio: "audio/试播集/1.mp3" },
+            { english: "May I speak now?", chinese: "我现在可以说话了吗？", audio: "audio/试播集/2.mp3" },
+            { english: "Alastor, pleasure to be meeting you, sweet heart. Quite a pleasure.", chinese: "我是Alastor，很高兴见到你，亲爱的。非常荣幸。", audio: "audio/试播集/3.mp3" },
+            { english: "Excuse my sudden visit, but I saw your fiasco on a picture show, and I just couldn't resist. What a performance!", chinese: "抱歉突然造访，但我在电视里看到了你的闹剧，我实在无法抗拒。真是一场精彩的表演！", audio: "audio/试播集/4.mp3" },
+            { english: "Why, I haven't been that entertained since the stock market crash of 1929.", chinese: "天哪，自从1929年股市崩盘以来，我还没有这么开心过。", audio: "audio/试播集/5.mp3" },
+            { english: "So many orphans.", chinese: "太多孤儿了。", audio: "audio/试播集/6.mp3" },
+            { english: "Dear, if I wanted to hurt anyone here, I would have done so already.", chinese: "亲爱的，如果我想伤害这里的任何人，我早就动手了。", audio: "audio/试播集/7.mp3" },
+            { english: "Sheer, absolute boredom!", chinese: "纯粹、绝对的无聊！", audio: "audio/试播集/8.mp3" },
+            { english: "I've lacked inspiration for decades.", chinese: "我几十年来一直缺乏灵感。", audio: "audio/试播集/9.mp3" },
+            { english: "My work became mundane, lacking focus, aimless.", chinese: "我的工作变得平凡无奇，缺乏专注，毫无目标。", audio: "audio/试播集/10.mp3" },
+            { english: "I've come to crave a new form of entertainment.", chinese: "我开始渴望一种新的娱乐形式。", audio: "audio/试播集/11.mp3" },
+            { english: "Consider this an investment in on-going entertainment for myself.", chinese: "把这当作我对自己持续娱乐的一项投资。", audio: "audio/试播集/12.mp3" },
+            { english: "I want to watch the scum of the world struggle to climb up the hill of betterment, only to repeatedly trip and tumble down to the fiery pit of failure.", chinese: "我想看着世间的渣滓们挣扎着想要爬上向善的山坡，却一次次跌倒，滚落到失败的火坑里。", audio: "audio/试播集/13.mp3" },
+            { english: "Smile, my dear. You know you're never fully dressed without one.", chinese: "笑一笑，亲爱的。你知道的，不笑就不算穿戴整齐。", audio: "audio/试播集/14.mp3" },
+            { english: "And what can you do, my effeminate fellow?", chinese: "那你又能做什么呢，这位娘娘腔的朋友？", audio: "audio/试播集/15.mp3" },
+        ];
+
+        // 更新显示数量
+        document.getElementById('quoteCount').textContent = quotesData.length;
+
+        // ---------- 页面渲染 ----------
+        const quotesList = document.getElementById('quotesList');
+        let currentAudio = null;
+        let currentButton = null;
+        let currentProgressBar = null;
+        let updateTimer = null;
+
+        function renderQuotes() {
+            let html = '';
+            quotesData.forEach((quote, index) => {
+                html += `
+                    <div class="quote-card" data-index="${index}">
+                        <div class="english">"${quote.english}"</div>
+                        <div class="chinese">${quote.chinese}</div>
+                        <div class="audio-control">
+                            <button class="play-btn" data-index="${index}">
+                                <span class="icon">🔊</span>
+                                <span>播放原声</span>
+                            </button>
+                            <div class="progress">
+                                <div class="progress-bar" data-index="${index}" style="width: 0%;"></div>
+                            </div>
+                            <span class="time" data-index="${index}">0:00</span>
+                        </div>
+                    </div>
+                `;
+            });
+            quotesList.innerHTML = html;
+
+            document.querySelectorAll('.play-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = this.dataset.index;
+                    togglePlay(index);
+                });
+            });
+        }
+
+        function togglePlay(index) {
+            const quote = quotesData[index];
+            const button = document.querySelector(`.play-btn[data-index="${index}"]`);
+            const progressBar = document.querySelector(`.progress-bar[data-index="${index}"]`);
+            const timeSpan = document.querySelector(`.time[data-index="${index}"]`);
+            
+            if (currentAudio && currentAudio.dataset.index == index) {
+                stopCurrentPlayback();
+                return;
+            }
+
+            if (currentAudio) {
+                stopCurrentPlayback();
+            }
+
+            try {
+                const audio = new Audio(quote.audio);
+                audio.dataset.index = index;
+                
+                audio.addEventListener('error', () => {
+                    alert(`音频文件 ${quote.audio} 不存在，请检查文件路径`);
+                    stopCurrentPlayback();
+                });
+
+                audio.addEventListener('play', () => {
+                    currentAudio = audio;
+                    currentButton = button;
+                    currentProgressBar = progressBar;
+                    
+                    button.classList.add('playing');
+                    button.innerHTML = '<span class="icon">⏸️</span><span>停止</span>';
+                    
+                    if (updateTimer) clearInterval(updateTimer);
+                    updateTimer = setInterval(() => {
+                        if (audio.duration) {
+                            const progress = (audio.currentTime / audio.duration) * 100;
+                            progressBar.style.width = progress + '%';
+                            
+                            const minutes = Math.floor(audio.currentTime / 60);
+                            const seconds = Math.floor(audio.currentTime % 60);
+                            timeSpan.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                        }
+                    }, 100);
+                });
+
+                audio.addEventListener('ended', () => {
+                    stopCurrentPlayback();
+                });
+
+                audio.play().catch(e => {
+                    console.error('播放失败:', e);
+                    alert('播放失败，请检查音频格式或路径');
+                    stopCurrentPlayback();
+                });
+
+            } catch (e) {
+                console.error('创建Audio对象失败:', e);
+                alert('无法创建音频播放器');
+            }
+        }
+
+        function stopCurrentPlayback() {
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+                currentAudio = null;
+            }
+            
+            if (currentButton) {
+                currentButton.classList.remove('playing');
+                currentButton.innerHTML = '<span class="icon">🔊</span><span>播放原声</span>';
+                currentButton = null;
+            }
+            
+            if (currentProgressBar) {
+                currentProgressBar.style.width = '0%';
+                currentProgressBar = null;
+            }
+            
+            if (updateTimer) {
+                clearInterval(updateTimer);
+                updateTimer = null;
+            }
+            
+            document.querySelectorAll('.time').forEach(span => {
+                span.textContent = '0:00';
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', renderQuotes);
+    </script>
+</body>
+</html>
